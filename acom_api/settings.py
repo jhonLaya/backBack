@@ -11,19 +11,23 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+import urllib
+import environ
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
+env = environ.Env()
+environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-j1k!44dmr5d@$$&f+z#mhq@d_crvw&)raa%+gj3!%1_j67-qms'
+SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env("DEBUG")
 
 ALLOWED_HOSTS = []
 
@@ -70,12 +74,26 @@ WSGI_APPLICATION = 'acom_api.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+DB_USER = env("DB_USER", default="root")
+DB_PASSWORD = urllib.parse.quote_plus(env("DB_PASSWORD", default="root"))
+DB_HOST = env("DB_HOST", default="localhost")
+DB_PORT = env("DB_PORT", default=27017)
+DB_NAME = env("DB_NAME", default="acom_api")
+REPLICA_SET = env("DB_REPLICA_SET", default="myRepl")
+AUTH_SOURCE = env("DB_AUTH_SOURCE", default="admin")
+
+# Permite sobrescribir con DATABASE_URL si se quiere (forma recomendada para despliegues)
+MONGO_URI = env(
+    "DB_URL",
+    default=f"mongodb://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}\
+        /?authSource={AUTH_SOURCE}&replicaSet={REPLICA_SET}",
+)
+# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 DATABASES = {
     'default': {
         'ENGINE': 'django_mongodb_backend',
-        'HOST': 'mongodb://localhost:27017/',
+        'HOST': MONGO_URI,
         'NAME': 'acom_api',
     },
 }
