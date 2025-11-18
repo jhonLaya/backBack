@@ -1,0 +1,9 @@
+[X] iniciar una app
+[X] usar un environ
+[] configurar el jwt
+[] configurar la paginacion
+[] conectar a la db
+[] crear models
+[] inicalizar repositorios y servicios
+[] vista  
+[] documentacion de la api
